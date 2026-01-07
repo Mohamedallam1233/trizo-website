@@ -1,0 +1,486 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}الرئيسية - متجر Trizo{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Slider Styles */
+    .hero-slider {
+        position: relative;
+        height: 600px;
+        overflow: hidden;
+        margin-bottom: 60px;
+    }
+
+    .slider-item {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 1s ease-in-out;
+    }
+
+    .slider-item.active {
+        opacity: 1;
+    }
+
+    .slider-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .slider-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.85) 0%, rgba(118, 75, 162, 0.75) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .slider-content {
+        color: white;
+        max-width: 800px;
+        padding: 40px;
+        animation: slideUp 1s ease;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .slider-content h1 {
+        font-size: 4rem;
+        font-weight: 900;
+        margin-bottom: 20px;
+        text-shadow: 3px 3px 10px rgba(0,0,0,0.3);
+        text-transform: uppercase;
+        letter-spacing: 3px;
+    }
+
+    .slider-content p {
+        font-size: 1.5rem;
+        margin-bottom: 30px;
+        font-weight: 500;
+    }
+
+    .slider-content .brand-tagline {
+        font-size: 1.2rem;
+        opacity: 0.95;
+        font-style: italic;
+        margin-bottom: 30px;
+    }
+
+    .slider-btn {
+        background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+        border: none;
+        border-radius: 50px;
+        padding: 15px 50px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: white;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px rgba(255,107,107,0.4);
+        display: inline-block;
+        text-decoration: none;
+    }
+
+    .slider-btn:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 15px 40px rgba(255,107,107,0.6);
+        color: white;
+    }
+
+    /* Slider Navigation */
+    .slider-nav {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 15px;
+        z-index: 100;
+    }
+
+    .slider-dot {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.5);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .slider-dot.active {
+        background: white;
+        transform: scale(1.3);
+        border-color: #FFE66D;
+    }
+
+    .slider-dot:hover {
+        background: white;
+        transform: scale(1.2);
+    }
+
+    /* Slider Arrows */
+    .slider-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(255,255,255,0.2);
+        color: white;
+        border: none;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        z-index: 100;
+    }
+
+    .slider-arrow:hover {
+        background: rgba(255,255,255,0.4);
+        transform: translateY(-50%) scale(1.1);
+    }
+
+    .slider-arrow.prev {
+        right: 30px;
+    }
+
+    .slider-arrow.next {
+        left: 30px;
+    }
+
+    /* Section Titles */
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 900;
+        text-align: center;
+        margin-bottom: 50px;
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 5px;
+        background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+        border-radius: 10px;
+    }
+
+    /* Features Cards - Enhanced */
+    .feature-card {
+        background: white;
+        padding: 40px;
+        border-radius: 25px;
+        transition: all 0.4s ease;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border: 3px solid transparent;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        border-color: #FFE66D;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    }
+
+    .feature-card i {
+        display: inline-block;
+        transition: all 0.4s ease;
+    }
+
+    .feature-card:hover i {
+        transform: scale(1.2) rotate(360deg);
+    }
+
+    /* Brand Badge */
+    .brand-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #FFE66D 0%, #FFC93C 100%);
+        color: #1A1A2E;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Slider -->
+<div class="hero-slider">
+    <!-- Slide 1 -->
+    <div class="slider-item active">
+        <img src="{% static 'img/h1.jfif' %}" alt="Trizo Collection">
+        <div class="slider-overlay">
+            <div class="slider-content">
+                <span class="brand-badge">🔥 Local Brand</span>
+                <h1>TRIZO</h1>
+                <p class="brand-tagline">"كن مختلفاً، كن عصرياً، كن أنت"</p>
+                <p>اكتشف مجموعتنا الجديدة من التيشيرتات والهوديز العصرية</p>
+                <a href="{% url 'store:product_list' %}" class="slider-btn">
+                    تسوق الآن <i class="fas fa-arrow-left me-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slider-item">
+        <img src="{% static 'img/h2.jfif' %}" alt="Urban Style">
+        <div class="slider-overlay">
+            <div class="slider-content">
+                <span class="brand-badge">✨ New Arrival</span>
+                <h1>STREET STYLE</h1>
+                <p class="brand-tagline">"أسلوب الشارع المصري الحديث"</p>
+                <p>تصاميم فريدة تناسب الشباب العصري</p>
+                <a href="{% url 'store:product_list' %}" class="slider-btn">
+                    شاهد المزيد <i class="fas fa-arrow-left me-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slider-item">
+        <img src="{% static 'img/h3.jfif' %}" alt="Quality Fashion">
+        <div class="slider-overlay">
+            <div class="slider-content">
+                <span class="brand-badge">💯 Premium Quality</span>
+                <h1>جودة عالية</h1>
+                <p class="brand-tagline">"خامات فاخرة بأسعار تناسب الجميع"</p>
+                <p>صنع محلي بحب وإتقان من قلب مصر</p>
+                <a href="{% url 'store:product_list' %}" class="slider-btn">
+                    اطلب الآن <i class="fas fa-arrow-left me-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slider Navigation -->
+    <button class="slider-arrow prev" onclick="prevSlide()">
+        <i class="fas fa-chevron-right"></i>
+    </button>
+    <button class="slider-arrow next" onclick="nextSlide()">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+
+    <div class="slider-nav">
+        <span class="slider-dot active" onclick="goToSlide(0)"></span>
+        <span class="slider-dot" onclick="goToSlide(1)"></span>
+        <span class="slider-dot" onclick="goToSlide(2)"></span>
+    </div>
+</div>
+
+<!-- Categories Section -->
+{% if categories %}
+<section class="container mb-5">
+    <h2 class="section-title animate-fade-in">تسوق حسب الفئة</h2>
+    <div class="row g-4">
+        {% for category in categories %}
+        <div class="col-md-4 animate-fade-in">
+            <a href="{% url 'store:category_products' category.slug %}" class="text-decoration-none">
+                <div class="card">
+                    {% if category.image %}
+                        <img src="{{ category.image.url }}" class="card-img-top" alt="{{ category.name }}">
+                    {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <i class="fas fa-image fa-3x text-white"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body text-center">
+                        <h5 class="card-title fw-bold">{{ category.name }}</h5>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Products -->
+{% if featured_products %}
+<section class="container mb-5">
+    <h2 class="section-title animate-fade-in">المنتجات المميزة</h2>
+    <div class="row g-4">
+        {% for product in featured_products %}
+        <div class="col-md-3 animate-fade-in">
+            <div class="card position-relative">
+                {% if product.discount_percentage %}
+                    <span class="discount-badge">-{{ product.discount_percentage }}%</span>
+                {% endif %}
+
+                <a href="{% url 'store:product_detail' product.slug %}">
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                </a>
+
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{% url 'store:product_detail' product.slug %}" class="text-decoration-none text-dark">
+                            {{ product.name }}
+                        </a>
+                    </h5>
+                    <div class="mb-3">
+                        {% if product.discount_price %}
+                            <span class="price">{{ product.discount_price }} ج.م</span>
+                            <span class="old-price me-2">{{ product.price }} ج.م</span>
+                        {% else %}
+                            <span class="price">{{ product.price }} ج.م</span>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-primary w-100">
+                        <i class="fas fa-eye me-2"></i>عرض التفاصيل
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="text-center mt-5">
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">
+            عرض جميع المنتجات <i class="fas fa-arrow-left me-2"></i>
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<!-- New Arrivals -->
+{% if new_arrivals %}
+<section class="container mb-5">
+    <h2 class="section-title animate-fade-in">وصل حديثاً</h2>
+    <div class="row g-4">
+        {% for product in new_arrivals %}
+        <div class="col-md-3 animate-fade-in">
+            <div class="card position-relative">
+                {% if product.discount_percentage %}
+                    <span class="discount-badge">-{{ product.discount_percentage }}%</span>
+                {% endif %}
+
+                <a href="{% url 'store:product_detail' product.slug %}">
+                    <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                </a>
+
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{% url 'store:product_detail' product.slug %}" class="text-decoration-none text-dark">
+                            {{ product.name }}
+                        </a>
+                    </h5>
+                    <div class="mb-3">
+                        {% if product.discount_price %}
+                            <span class="price">{{ product.discount_price }} ج.م</span>
+                            <span class="old-price me-2">{{ product.price }} ج.م</span>
+                        {% else %}
+                            <span class="price">{{ product.price }} ج.م</span>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-primary w-100">
+                        <i class="fas fa-eye me-2"></i>عرض التفاصيل
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Features -->
+<section class="container mb-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-4 animate-fade-in">
+            <div class="feature-card">
+                <i class="fas fa-truck fa-4x mb-3" style="color: #667eea;"></i>
+                <h4 class="fw-bold">شحن سريع</h4>
+                <p>توصيل لجميع المحافظات في أسرع وقت</p>
+            </div>
+        </div>
+        <div class="col-md-4 animate-fade-in">
+            <div class="feature-card">
+                <i class="fas fa-money-bill-wave fa-4x mb-3" style="color: #4ECDC4;"></i>
+                <h4 class="fw-bold">الدفع عند الاستلام</h4>
+                <p>ادفع بكل راحة عند استلام طلبك</p>
+            </div>
+        </div>
+        <div class="col-md-4 animate-fade-in">
+            <div class="feature-card">
+                <i class="fas fa-shield-alt fa-4x mb-3" style="color: #FF6B6B;"></i>
+                <h4 class="fw-bold">ضمان الجودة</h4>
+                <p>منتجات عالية الجودة 100%</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Slider functionality
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slider-item');
+    const dots = document.querySelectorAll('.slider-dot');
+    const totalSlides = slides.length;
+
+    function showSlide(index) {
+        // Hide all slides
+        slides.forEach(slide => slide.classList.remove('active'));
+        dots.forEach(dot => dot.classList.remove('active'));
+
+        // Show current slide
+        slides[index].classList.add('active');
+        dots[index].classList.add('active');
+    }
+
+    function nextSlide() {
+        currentSlide = (currentSlide + 1) % totalSlides;
+        showSlide(currentSlide);
+    }
+
+    function prevSlide() {
+        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+        showSlide(currentSlide);
+    }
+
+    function goToSlide(index) {
+        currentSlide = index;
+        showSlide(currentSlide);
+    }
+
+    // Auto slide every 5 seconds
+    setInterval(nextSlide, 5000);
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft') nextSlide();
+        if (e.key === 'ArrowRight') prevSlide();
+    });
+</script>
+{% endblock %}

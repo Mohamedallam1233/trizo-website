@@ -1,0 +1,279 @@
+{% extends 'store/base.html' %}
+
+{% block title %}المنتجات - متجر Trizo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .products-header {
+        background: var(--gradient-3);
+        color: white;
+        padding: 50px 0;
+        border-radius: 0 0 30px 30px;
+        margin-bottom: 40px;
+    }
+
+    .search-result-badge {
+        background: rgba(255,230,109,0.2);
+        color: white;
+        padding: 10px 25px;
+        border-radius: 25px;
+        display: inline-block;
+        font-weight: 600;
+        margin-top: 15px;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-card:hover {
+        transform: translateY(-15px);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    }
+
+    .product-image-container {
+        position: relative;
+        overflow: hidden;
+        height: 300px;
+    }
+
+    .product-card:hover .product-image {
+        transform: scale(1.15) rotate(2deg);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: all 0.5s ease;
+    }
+
+    .out-of-stock-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 5;
+    }
+
+    .out-of-stock-badge {
+        background: var(--gradient-1);
+        color: white;
+        padding: 15px 40px;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 1.2rem;
+        box-shadow: 0 10px 30px rgba(255,107,107,0.5);
+    }
+
+    .category-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: var(--gradient-2);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        z-index: 3;
+        box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+    }
+
+    .product-body {
+        padding: 25px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        transition: color 0.3s ease;
+    }
+
+    .product-title:hover {
+        color: #667eea;
+    }
+
+    .product-description {
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+        flex-grow: 1;
+    }
+
+    .product-price-section {
+        margin-bottom: 20px;
+    }
+
+    .view-btn {
+        background: var(--gradient-3);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 15px;
+        font-weight: 700;
+        width: 100%;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .view-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        color: white;
+    }
+
+    .disabled-btn {
+        background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .disabled-btn:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 100px 20px;
+        background: white;
+        border-radius: 30px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+
+    .empty-icon {
+        font-size: 8rem;
+        background: var(--gradient-3);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 30px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="products-header">
+    <div class="container text-center">
+        <h1 class="animate-fade-in">
+            <i class="fas fa-tshirt me-3"></i>
+            {% if search_query %}
+                نتائج البحث
+            {% else %}
+                جميع المنتجات
+            {% endif %}
+        </h1>
+        {% if search_query %}
+            <div class="search-result-badge animate-fade-in">
+                <i class="fas fa-search me-2"></i>
+                البحث عن: "{{ search_query }}"
+            </div>
+        {% else %}
+            <p class="mb-0 opacity-90">اكتشف أحدث التصاميم العصرية</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container my-5">
+    {% if products %}
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-md-3 animate-fade-in">
+                <div class="product-card">
+                    <div class="product-image-container">
+                        {% if product.discount_percentage %}
+                            <span class="discount-badge">-{{ product.discount_percentage }}%</span>
+                        {% endif %}
+
+                        <span class="category-badge">{{ product.category.name }}</span>
+
+                        {% if product.stock == 0 %}
+                            <div class="out-of-stock-overlay">
+                                <span class="out-of-stock-badge">
+                                    <i class="fas fa-times-circle me-2"></i>نفد من المخزن
+                                </span>
+                            </div>
+                        {% endif %}
+
+                        <a href="{% url 'store:product_detail' product.slug %}">
+                            <img src="{{ product.image.url }}"
+                                 class="product-image"
+                                 alt="{{ product.name }}">
+                        </a>
+                    </div>
+
+                    <div class="product-body">
+                        <h5 class="product-title">
+                            <a href="{% url 'store:product_detail' product.slug %}"
+                               class="text-decoration-none">
+                                {{ product.name }}
+                            </a>
+                        </h5>
+
+                        <p class="product-description">
+                            {{ product.description|truncatewords:12 }}
+                        </p>
+
+                        <div class="product-price-section">
+                            {% if product.discount_price %}
+                                <span class="price">{{ product.discount_price }} ج.م</span>
+                                <span class="old-price me-2">{{ product.price }} ج.م</span>
+                            {% else %}
+                                <span class="price">{{ product.price }} ج.م</span>
+                            {% endif %}
+                        </div>
+
+                        {% if product.stock > 0 %}
+                            <a href="{% url 'store:product_detail' product.slug %}"
+                               class="btn view-btn">
+                                <i class="fas fa-eye me-2"></i>عرض التفاصيل
+                            </a>
+                        {% else %}
+                            <button class="btn view-btn disabled-btn" disabled>
+                                <i class="fas fa-ban me-2"></i>غير متوفر
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state animate-fade-in">
+            <i class="fas fa-search empty-icon"></i>
+            <h2 class="mb-3 fw-bold">لا توجد منتجات</h2>
+            <p class="text-muted mb-4">
+                {% if search_query %}
+                    عذراً، لم نجد نتائج لبحثك عن "<strong>{{ search_query }}</strong>"<br>
+                    حاول استخدام كلمات مختلفة أو تصفح جميع المنتجات
+                {% else %}
+                    لا توجد منتجات متاحة حالياً.<br>
+                    تابعنا لمعرفة المنتجات الجديدة!
+                {% endif %}
+            </p>
+            <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-th me-2"></i>عرض جميع المنتجات
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

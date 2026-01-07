@@ -1,0 +1,259 @@
+{% extends 'trizopanel/base.html' %}
+
+{% block title %}تفاصيل الطلب #{{ order.id }} - Trizo Panel{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap">
+    <div>
+        <h1><i class="fas fa-shopping-cart"></i> تفاصيل الطلب #{{ order.id }}</h1>
+        <p class="text-muted">تاريخ الطلب: {{ order.created_at|date:"Y/m/d H:i" }}</p>
+    </div>
+
+</div>
+
+<div class="row">
+    <!-- Order Status & Customer Info -->
+    <div class="col-lg-4 mb-4">
+        <!-- Order Status -->
+        <div class="card mb-3" style="border: none; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);">
+            <div class="card-header" style="background: var(--gradient-1); color: white; border: none; padding: 20px;">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> حالة الطلب</h5>
+            </div>
+            <div class="card-body" style="padding: 25px;">
+                <form method="post" action="{% url 'trizopanel:order_update_status' order.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">تغيير الحالة</label>
+                        <select name="status" class="form-select badge
+                            {% if order.status == 'pending' %}bg-warning text-dark
+                            {% elif order.status == 'confirmed' %}bg-info
+                            {% elif order.status == 'processing' %}bg-primary
+                            {% elif order.status == 'shipped' %}bg-secondary
+                            {% elif order.status == 'delivered' %}bg-success
+                            {% else %}bg-danger{% endif %}"
+                            onchange="this.form.submit()"
+                            style="border: none; padding: 12px 15px; font-weight: 600; cursor: pointer; font-size: 1rem;">
+                            {% for status, label in order.STATUS_CHOICES %}
+                                <option value="{{ status }}" {% if order.status == status %}selected{% endif %}>
+                                    {% if status == 'pending' %}⏳
+                                    {% elif status == 'confirmed' %}✅
+                                    {% elif status == 'processing' %}🔧
+                                    {% elif status == 'shipped' %}🚚
+                                    {% elif status == 'delivered' %}📦
+                                    {% else %}❌ {% endif %}
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted d-block mt-2">اختر الحالة لتحديث الطلب تلقائياً</small>
+                    </div>
+                </form>
+
+                <div class="mt-4 p-3" style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); border-radius: 12px;">
+                    <p class="mb-2 text-muted small">💰 المجموع الكلي</p>
+                    <h2 class="mb-0" style="background: var(--gradient-1); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800;">
+                        {{ order.total_price }} ج.م
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Info -->
+        <div class="card" style="border: none; box-shadow: 0 10px 30px rgba(139, 92, 246, 0.15);">
+            <div class="card-header" style="background: var(--gradient-2); color: white; border: none; padding: 20px;">
+                <h5 class="mb-0"><i class="fas fa-user-circle"></i> معلومات العميل</h5>
+            </div>
+            <div class="card-body" style="padding: 25px;">
+                <div class="customer-info">
+                    <div class="info-item mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="fas fa-user" style="color: var(--primary-color);"></i>
+                            <span class="text-muted small">الاسم</span>
+                        </div>
+                        <div class="fw-bold">{{ order.full_name }}</div>
+                    </div>
+
+                    <div class="info-item mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="fas fa-phone" style="color: var(--success-color);"></i>
+                            <span class="text-muted small">الهاتف</span>
+                        </div>
+                        <div class="fw-bold">
+                            <a href="tel:{{ order.phone }}" style="color: var(--success-color); text-decoration: none;">
+                                {{ order.phone }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="info-item mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="fas fa-map-marker-alt" style="color: var(--danger-color);"></i>
+                            <span class="text-muted small">المحافظة</span>
+                        </div>
+                        <div class="fw-bold">{{ order.goverment }}</div>
+                    </div>
+
+                    <div class="info-item mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="fas fa-city" style="color: var(--info-color);"></i>
+                            <span class="text-muted small">المدينة</span>
+                        </div>
+                        <div class="fw-bold">{{ order.city }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="fas fa-location-arrow" style="color: var(--warning-color);"></i>
+                            <span class="text-muted small">العنوان</span>
+                        </div>
+                        <div class="fw-bold">{{ order.address }}</div>
+                    </div>
+                </div>
+
+                {% if order.notes %}
+                <div class="mt-4 p-3" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 12px; border-right: 4px solid #f59e0b;">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="fas fa-sticky-note" style="color: #f59e0b;"></i>
+                        <strong style="color: #92400e;">ملاحظات العميل</strong>
+                    </div>
+                    <p class="mb-0" style="color: #92400e;">{{ order.notes }}</p>
+                </div>
+                {% endif %}
+
+                <div class="d-grid gap-2 mt-4">
+                    <a href="tel:{{ order.phone }}" class="btn btn-success">
+                        <i class="fas fa-phone-alt"></i> اتصال بالعميل
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Items -->
+    <div class="col-lg-8 mb-4">
+        <div class="card" style="border: none; box-shadow: 0 10px 30px rgba(16, 185, 129, 0.15);">
+            <div class="card-header" style="background: var(--gradient-4); color: white; border: none; padding: 20px;">
+                <h5 class="mb-0"><i class="fas fa-box-open"></i> منتجات الطلب</h5>
+            </div>
+            <div class="card-body" style="padding: 25px;">
+                <!-- Desktop View -->
+                <div class="table-responsive d-none d-md-block">
+                    <table class="table">
+                        <thead style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+                            <tr>
+                                <th>المنتج</th>
+                                <th>المقاس</th>
+                                <th>السعر</th>
+                                <th>الكمية</th>
+                                <th>المجموع</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order_items %}
+                            <tr style="border-bottom: 1px solid #e2e8f0;">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="{{ item.product.image.url }}"
+                                             alt="{{ item.product.name }}"
+                                             class="product-img">
+                                        <div>
+                                            <strong>{{ item.product.name }}</strong>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if item.size %}
+                                        <span class="badge" style="background: var(--gradient-1); font-size: 0.9rem;">{{ item.size }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold">{{ item.price }} ج.م</td>
+                                <td>
+                                    <span class="badge bg-primary" style="font-size: 0.9rem;">{{ item.quantity }}</span>
+                                </td>
+                                <td>
+                                    <strong style="color: var(--primary-color); font-size: 1.1rem;">{{ item.total_price }} ج.م</strong>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot style="background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);">
+                            <tr>
+                                <td colspan="4" class="text-end" style="padding: 20px;"><strong style="font-size: 1.1rem;">المجموع الكلي:</strong></td>
+                                <td style="padding: 20px;">
+                                    <strong style="background: var(--gradient-1); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.4rem;">
+                                        {{ order.total_price }} ج.م
+                                    </strong>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Mobile View -->
+                <div class="d-md-none">
+                    {% for item in order_items %}
+                    <div class="data-card mb-3" style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <img src="{{ item.product.image.url }}"
+                                 alt="{{ item.product.name }}"
+                                 class="product-img">
+                            <div class="flex-grow-1">
+                                <div class="fw-bold mb-1">{{ item.product.name }}</div>
+                                {% if item.size %}
+                                    <span class="badge" style="background: var(--gradient-1);">{{ item.size }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <small class="text-muted d-block">💰 السعر</small>
+                                <strong>{{ item.price }} ج.م</strong>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted d-block">📦 الكمية</small>
+                                <span class="badge bg-primary">{{ item.quantity }}</span>
+                            </div>
+                            <div class="col-12">
+                                <small class="text-muted d-block">💵 المجموع</small>
+                                <strong style="color: var(--primary-color); font-size: 1.2rem;">{{ item.total_price }} ج.م</strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div class="p-3 mt-4" style="background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%); border-radius: 12px;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong style="font-size: 1.1rem;">المجموع الكلي</strong>
+                            <strong style="background: var(--gradient-1); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.5rem;">
+                                {{ order.total_price }} ج.م
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.info-item {
+    padding: 12px;
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+
+.info-item:hover {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    transform: translateX(-5px);
+}
+
+.form-select option {
+    background: white !important;
+    color: #1e293b !important;
+    padding: 12px !important;
+}
+</style>
+{% endblock %}

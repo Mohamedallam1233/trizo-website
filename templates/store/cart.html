@@ -1,0 +1,373 @@
+{% extends 'store/base.html' %}
+
+{% block title %}سلة التسوق - متجر Trizo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cart-header {
+        background: var(--gradient-3);
+        color: white;
+        padding: 40px 0;
+        border-radius: 0 0 30px 30px;
+        margin-bottom: 40px;
+    }
+
+    .cart-item-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+    }
+
+    .cart-item-card:hover {
+        transform: translateX(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    }
+
+    .cart-item-image {
+        width: 100%;
+        max-width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .product-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .product-badge {
+        background: var(--gradient-2);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .quantity-badge {
+        background: var(--gradient-1);
+        color: white;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-weight: 700;
+        font-size: 1rem;
+        display: inline-block;
+    }
+
+    .price-tag {
+        font-size: 1.3rem;
+        font-weight: 900;
+        background: var(--gradient-1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .info-section {
+        text-align: center;
+        padding: 15px 10px;
+        border-right: 2px solid #f0f0f0;
+    }
+
+    .info-section:last-child {
+        border-right: none;
+    }
+
+    .info-label {
+        color: #6c757d;
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+        display: block;
+        font-weight: 500;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 25px;
+        padding: 35px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        position: sticky;
+        top: 100px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 2px solid #f0f0f0;
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .total-row {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border-radius: 15px;
+        padding: 20px !important;
+        margin-top: 20px;
+    }
+
+    .empty-cart-container {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 30px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    }
+
+    .empty-cart-icon {
+        font-size: 8rem;
+        background: var(--gradient-3);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 30px;
+    }
+
+    .delete-btn {
+        background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+        border: none;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+        font-size: 0.9rem;
+    }
+
+    .delete-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255,107,107,0.5);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .cart-item-card {
+            padding: 20px 15px;
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+        }
+
+        .info-section {
+            border-right: none;
+            border-bottom: 2px solid #f0f0f0;
+            padding: 12px 8px;
+        }
+
+        .info-section:last-child {
+            border-bottom: none;
+        }
+
+        .quantity-badge {
+            padding: 6px 15px;
+            font-size: 0.9rem;
+        }
+
+        .price-tag {
+            font-size: 1.1rem;
+        }
+
+        .delete-btn {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .summary-card {
+            position: relative;
+            top: 0;
+            margin-top: 30px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="cart-header">
+    <div class="container">
+        <h1 class="animate-fade-in">
+            <i class="fas fa-shopping-cart me-3"></i>سلة التسوق
+        </h1>
+        <p class="mb-0 opacity-90">راجع منتجاتك قبل إتمام الطلب</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    {% if cart|length > 0 %}
+        <div class="row">
+            <!-- Cart Items -->
+            <div class="col-lg-8 animate-fade-in">
+                {% for item in cart %}
+                <div class="cart-item-card">
+                    <!-- Mobile Layout -->
+                    <div class="d-md-none">
+                        <div class="text-center mb-3">
+                            <img src="{{ item.product.image.url }}"
+                                 alt="{{ item.product.name }}"
+                                 class="cart-item-image">
+                        </div>
+
+                        <div class="text-center mb-3">
+                            <a href="{% url 'store:product_detail' item.product.slug %}"
+                               class="text-decoration-none">
+                                <h5 class="mb-2 fw-bold text-dark">{{ item.product.name }}</h5>
+                            </a>
+                            <span class="product-badge">{{ item.product.category.name }}</span>
+                        </div>
+
+                        <div class="row g-2 text-center">
+                            <div class="col-4 info-section">
+                                <span class="info-label">المقاس</span>
+                                {% if item.size %}
+                                    <span class="badge bg-secondary">{{ item.size }}</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-4 info-section">
+                                <span class="info-label">الكمية</span>
+                                <span class="quantity-badge">{{ item.quantity }}</span>
+                            </div>
+
+                            <div class="col-4 info-section">
+                                <span class="info-label">السعر</span>
+                                <div class="price-tag">{{ item.total_price }} ج.م</div>
+                            </div>
+                        </div>
+
+                        <form method="post" action="{% url 'store:cart_remove' item.product.id %}"
+                              class="mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="size" value="{{ item.size }}">
+                            <button type="submit" class="delete-btn"
+                                    onclick="return confirm('هل أنت متأكد من حذف هذا المنتج؟')">
+                                <i class="fas fa-trash me-1"></i>حذف من السلة
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Desktop Layout -->
+                    <div class="d-none d-md-block">
+                        <div class="row align-items-center">
+                            <div class="col-md-2 text-center">
+                                <img src="{{ item.product.image.url }}"
+                                     alt="{{ item.product.name }}"
+                                     class="cart-item-image">
+                            </div>
+
+                            <div class="col-md-3">
+                                <a href="{% url 'store:product_detail' item.product.slug %}"
+                                   class="text-decoration-none">
+                                    <h5 class="mb-2 fw-bold text-dark">{{ item.product.name }}</h5>
+                                </a>
+                                <span class="product-badge">{{ item.product.category.name }}</span>
+                            </div>
+
+                            <div class="col-md-2 text-center">
+                                <span class="info-label">المقاس</span>
+                                {% if item.size %}
+                                    <div><span class="badge bg-secondary fs-6">{{ item.size }}</span></div>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-2 text-center">
+                                <span class="info-label">الكمية</span>
+                                <div><span class="quantity-badge">{{ item.quantity }}</span></div>
+                            </div>
+
+                            <div class="col-md-3 text-center">
+                                <span class="info-label">السعر</span>
+                                <div class="price-tag">{{ item.total_price }} ج.م</div>
+                                <form method="post" action="{% url 'store:cart_remove' item.product.id %}"
+                                      class="d-inline mt-2">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="size" value="{{ item.size }}">
+                                    <button type="submit" class="delete-btn"
+                                            onclick="return confirm('هل أنت متأكد من حذف هذا المنتج؟')">
+                                        <i class="fas fa-trash me-1"></i>حذف
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="mt-4">
+                    <a href="{% url 'store:product_list' %}" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-arrow-right me-2"></i>متابعة التسوق
+                    </a>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4 animate-fade-in">
+                <div class="summary-card">
+                    <h4 class="mb-4 fw-bold">
+                        <i class="fas fa-receipt me-2"></i>ملخص الطلب
+                    </h4>
+
+                    <div class="summary-row">
+                        <span class="text-muted">عدد المنتجات</span>
+                        <strong>{{ cart|length }}</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span class="text-muted">المجموع الفرعي</span>
+                        <strong>{{ cart.get_total_price }} ج.م</strong>
+                    </div>
+
+<!--                    <div class="summary-row">-->
+<!--                        <span class="text-muted">الشحن</span>-->
+<!--                        <strong class="text-success">-->
+<!--                            <i class="fas fa-check-circle me-1"></i>مجاني-->
+<!--                        </strong>-->
+<!--                    </div>-->
+
+                    <div class="summary-row total-row">
+                        <h5 class="mb-0 fw-bold">الإجمالي</h5>
+                        <h5 class="mb-0 fw-bold" style="color: #667eea;">{{ cart.get_total_price }} ج.م</h5>
+                    </div>
+
+                    <a href="{% url 'store:checkout' %}" class="btn btn-primary btn-lg w-100 mt-4">
+                        <i class="fas fa-check me-2"></i>إتمام الطلب
+                    </a>
+
+                    <div class="alert alert-info mt-4 mb-0 border-0" style="background: rgba(78, 205, 196, 0.1);">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-money-bill-wave fa-2x me-3" style="color: #4ECDC4;"></i>
+                            <small class="mb-0">
+                                <strong>الدفع عند الاستلام متاح</strong><br>
+                                ادفع بكل راحة عند استلام طلبك
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-cart-container animate-fade-in">
+            <i class="fas fa-shopping-cart empty-cart-icon"></i>
+            <h2 class="mb-3 fw-bold">سلة التسوق فارغة</h2>
+            <p class="text-muted mb-4">لم تقم بإضافة أي منتجات بعد</p>
+            <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-bag me-2"></i>تسوق الآن
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

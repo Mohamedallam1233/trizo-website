@@ -1,0 +1,219 @@
+{% extends 'trizopanel/base.html' %}
+
+{% block title %}لوحة التحكم - Trizo Panel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-chart-line"></i> لوحة التحكم</h1>
+    <p class="text-muted">مرحباً {{ user.username }}، إليك نظرة عامة على المتجر</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row">
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card primary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-2 fw-bold">📦 إجمالي المنتجات</h6>
+                    <h2 class="mb-2" style="font-weight: 800; color: var(--primary-color);">{{ total_products }}</h2>
+                    <small class="text-success fw-bold">
+                        <i class="fas fa-check-circle"></i> {{ active_products }} منتج نشط
+                    </small>
+                </div>
+                <div class="icon" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white;">
+                    <i class="fas fa-box"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card success">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-2 fw-bold">🛒 إجمالي الطلبات</h6>
+                    <h2 class="mb-2" style="font-weight: 800; color: var(--success-color);">{{ total_orders }}</h2>
+                    <small class="text-warning fw-bold">
+                        <i class="fas fa-clock"></i> {{ pending_orders }} قيد الانتظار
+                    </small>
+                </div>
+                <div class="icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card warning">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-2 fw-bold">💰 إجمالي المبيعات</h6>
+                    <h2 class="mb-2" style="font-weight: 800; color: var(--warning-color);">{{ total_revenue|floatformat:0 }}</h2>
+                    <small class="text-success fw-bold">
+                        <i class="fas fa-arrow-up"></i> اليوم: {{ today_revenue|floatformat:0 }} ج.م
+                    </small>
+                </div>
+                <div class="icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="card stat-card danger">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-muted mb-2 fw-bold">📅 طلبات اليوم</h6>
+                    <h2 class="mb-2" style="font-weight: 800; color: var(--danger-color);">{{ today_orders }}</h2>
+                    <small class="text-primary fw-bold">
+                        <i class="fas fa-tags"></i> {{ total_categories }} فئة
+                    </small>
+                </div>
+                <div class="icon" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white;">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders & Low Stock -->
+<div class="row mt-4">
+    <!-- Recent Orders -->
+    <div class="col-lg-8 mb-4">
+        <div class="card" style="border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.12);">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-clock"></i> آخر الطلبات</h5>
+            </div>
+            <div class="card-body">
+                <!-- Desktop View -->
+                <div class="table-responsive d-none d-md-block">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>العميل</th>
+                                <th>المبلغ</th>
+                                <th>الحالة</th>
+                                <th>التاريخ</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><strong>#{{ order.id }}</strong></td>
+                                <td>{{ order.full_name }}</td>
+                                <td><strong style="color: var(--primary-color);">{{ order.total_price }} ج.م</strong></td>
+                                <td>
+                                    {% if order.status == 'pending' %}
+                                        <span class="badge bg-warning text-dark">{{ order.get_status_display }}</span>
+                                    {% elif order.status == 'confirmed' %}
+                                        <span class="badge bg-info">{{ order.get_status_display }}</span>
+                                    {% elif order.status == 'processing' %}
+                                        <span class="badge bg-primary">{{ order.get_status_display }}</span>
+                                    {% elif order.status == 'shipped' %}
+                                        <span class="badge bg-secondary">{{ order.get_status_display }}</span>
+                                    {% elif order.status == 'delivered' %}
+                                        <span class="badge bg-success">{{ order.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ order.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ order.created_at|date:"Y/m/d" }}</td>
+                                <td>
+                                    <a href="{% url 'trizopanel:order_detail' order.pk %}"
+                                       class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">لا توجد طلبات</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile View -->
+                <div class="d-md-none">
+                    {% for order in recent_orders %}
+                    <div class="data-card mb-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <div class="fw-bold">طلب #{{ order.id }}</div>
+                                <small class="text-muted">{{ order.full_name }}</small>
+                            </div>
+                            <div>
+                                {% if order.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark">{{ order.get_status_display }}</span>
+                                {% elif order.status == 'confirmed' %}
+                                    <span class="badge bg-info">{{ order.get_status_display }}</span>
+                                {% elif order.status == 'processing' %}
+                                    <span class="badge bg-primary">{{ order.get_status_display }}</span>
+                                {% elif order.status == 'shipped' %}
+                                    <span class="badge bg-secondary">{{ order.get_status_display }}</span>
+                                {% elif order.status == 'delivered' %}
+                                    <span class="badge bg-success">{{ order.get_status_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-danger">{{ order.get_status_display }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong style="color: var(--primary-color); font-size: 1.2rem;">{{ order.total_price }} ج.م</strong>
+                                <div><small class="text-muted">{{ order.created_at|date:"Y/m/d" }}</small></div>
+                            </div>
+                            <a href="{% url 'trizopanel:order_detail' order.pk %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i> عرض
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-center text-muted">لا توجد طلبات</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Products -->
+    <div class="col-lg-4 mb-4">
+        <div class="card" style="border: none; box-shadow: 0 10px 40px rgba(239, 68, 68, 0.15);">
+            <div class="card-header" style="background: var(--gradient-5);">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> مخزون منخفض</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for product in low_stock_products %}
+                    <div class="list-group-item px-0" style="border: none; border-bottom: 1px solid #f1f5f9; padding: 12px 0;">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-img me-3">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 fw-bold">{{ product.name|truncatewords:4 }}</h6>
+                                <small class="text-muted">
+                                    الكمية:
+                                    <span class="badge {% if product.stock <= 2 %}bg-danger{% else %}bg-warning text-dark{% endif %}" style="font-size: 0.85rem;">
+                                        {{ product.stock }}
+                                    </span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3" style="opacity: 0.5;"></i>
+                        <p class="text-muted">المخزون جيد</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

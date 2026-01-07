@@ -1,0 +1,289 @@
+{% extends 'store/base.html' %}
+{% load custom_filters %}
+
+{% block title %}{{ product.name }} - متجر Trizo{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <!-- Product Images -->
+        <div class="col-md-6">
+            <div class="card animate-fade-in position-relative overflow-hidden rounded-3 shadow-sm">
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" id="mainImage"
+                     style="height: 550px; object-fit: cover; cursor: zoom-in; transition: transform 0.4s ease;"
+                     onclick="openLightbox(0)">
+            </div>
+
+            {% if product.images.all or product.image %}
+            <div class="row g-2 mt-3">
+                <div class="col-3 position-relative">
+                    <img src="{{ product.image.url }}" class="img-thumbnail border-primary border-3 rounded shadow-sm"
+                         alt="{{ product.name }}"
+                         style="height: 100px; object-fit: cover; cursor: pointer;"
+                         onclick="changeMainImage(this.src, 0)">
+                </div>
+
+                {% for image in product.images.all %}
+                <div class="col-3 position-relative">
+                    <img src="{{ image.image.url }}" class="img-thumbnail rounded shadow-sm"
+                         alt="{{ image.alt_text }}"
+                         style="height: 100px; object-fit: cover; cursor: pointer;"
+                         onclick="changeMainImage(this.src, {{ forloop.counter }})">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- باقي الصفحة (التفاصيل والسعر والكمية) بدون تغيير -->
+        <div class="col-md-6 animate-fade-in">
+            <!-- ... نفس الكود اللي فات بالضبط ... -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'store:home' %}">الرئيسية</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'store:category_products' product.category.slug %}">{{ product.category.name }}</a></li>
+                    <li class="breadcrumb-item active">{{ product.name }}</li>
+                </ol>
+            </nav>
+
+            <h1 class="mb-3">{{ product.name }}</h1>
+
+            <div class="mb-4">
+                {% if product.discount_price %}
+                    <h2 class="price d-inline">{{ product.discount_price }} ج.م</h2>
+                    <span class="old-price me-2" style="font-size: 1.3rem;">{{ product.price }} ج.م</span>
+                    <span class="badge bg-danger ms-2">وفر {{ product.discount_percentage }}%</span>
+                {% else %}
+                    <h2 class="price">{{ product.price }} ج.م</h2>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <h5>الوصف:</h5>
+                <p class="text-muted">{{ product.description|linebreaks }}</p>
+            </div>
+
+            {% if product.stock > 0 %}
+                <form method="post" action="{% url 'store:cart_add' product.id %}">
+                    {% csrf_token %}
+
+                    {% if product.available_sizes %}
+                    <div class="mb-4">
+                        <h5>المقاس:</h5>
+                        <div class="btn-group" role="group">
+                            {% for size in product.available_sizes|split:"," %}
+                            <input type="radio" class="btn-check" name="size" value="{{ size }}"
+                                   id="size{{ forloop.counter }}"
+                                   {% if forloop.first %}checked{% endif %}>
+                            <label class="btn btn-outline-primary" for="size{{ forloop.counter }}">{{ size }}</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <h5>الكمية:</h5>
+                        <div class="input-group" style="max-width: 150px;">
+                            <button type="button" class="btn btn-outline-secondary" onclick="decreaseQuantity()">−</button>
+                            <input type="number" class="form-control text-center" name="quantity"
+                                   id="quantity" value="1" min="1" max="{{ product.stock }}">
+                            <button type="button" class="btn btn-outline-secondary" onclick="increaseQuantity()">+</button>
+                        </div>
+                        <small class="text-muted">متوفر: {{ product.stock }} قطعة</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                        إضافة إلى السلة
+                    </button>
+                </form>
+            {% else %}
+                <div class="alert alert-danger">
+                    عذراً، هذا المنتج غير متوفر حالياً
+                </div>
+            {% endif %}
+
+            <div class="card bg-light p-3 mt-4">
+                <div class="d-flex align-items-center mb-2"><i class="fas fa-truck text-primary me-2"></i><span>شحن مجاني للطلبات فوق 500 ج.م</span></div>
+                <div class="d-flex align-items-center mb-2"><i class="fas fa-money-bill-wave text-success me-2"></i><span>الدفع عند الاستلام متاح</span></div>
+                <div class="d-flex align-items-center"><i class="fas fa-exchange-alt text-info me-2"></i><span>إمكانية الاسترجاع خلال 14 يوم</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="mt-5">
+        <h3 class="mb-4">منتجات ذات صلة</h3>
+        <div class="row g-4">
+            {% for product in related_products %}
+            <div class="col-md-3">
+                <div class="card position-relative h-100 shadow-sm">
+                    {% if product.discount_percentage %}
+                        <span class="discount-badge">-{{ product.discount_percentage }}%</span>
+                    {% endif %}
+                    <a href="{% url 'store:product_detail' product.slug %}">
+                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 250px; object-fit: cover;">
+                    </a>
+                    <div class="card-body">
+                        <h5 class="card-title"><a href="{% url 'store:product_detail' product.slug %}" class="text-decoration-none text-dark">{{ product.name }}</a></h5>
+                        <div class="mb-3">
+                            {% if product.discount_price %}
+                                <span class="price">{{ product.discount_price }} ج.م</span>
+                                <span class="old-price me-2">{{ product.price }} ج.م</span>
+                            {% else %}
+                                <span class="price">{{ product.price }} ج.م</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Lightbox Modal - ديزاين فخم وأنيميشن لطيف -->
+<div class="modal fade" id="imageLightbox" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen modal-dialog-centered">
+        <div class="modal-content bg-black bg-opacity-95 border-0">
+            <div class="modal-body p-0 position-relative d-flex align-items-center justify-content-center">
+
+                <!-- زر الإغلاق (أحمر جذاب وكبير) -->
+                <button type="button" class="btn position-absolute top-0 end-0 m-4 rounded-circle shadow-lg bg-danger bg-opacity-75 hover-bg-danger"
+                        data-bs-dismiss="modal" aria-label="إغلاق"
+                        style="width: 50px; height: 50px; z-index: 30; transition: all 0.3s ease;">
+                    <i class="fas fa-times fa-lg text-white"></i>
+                </button>
+
+                <!-- السهم الأيسر -->
+                <button type="button" class="btn btn-dark btn-lg rounded-circle position-absolute start-0 translate-middle-y ms-4 shadow-lg arrow-btn"
+                        onclick="changeLightboxImage(-1)"
+                        style="width: 60px; height: 60px; z-index: 20;">
+                    <i class="fas fa-chevron-left fa-2x"></i>
+                </button>
+
+                <!-- السهم الأيمن -->
+                <button type="button" class="btn btn-dark btn-lg rounded-circle position-absolute end-0 translate-middle-y me-4 shadow-lg arrow-btn"
+                        onclick="changeLightboxImage(1)"
+                        style="width: 60px; height: 60px; z-index: 20;">
+                    <i class="fas fa-chevron-right fa-2x"></i>
+                </button>
+
+                <!-- الصورة -->
+                <img id="lightboxImage" src="" class="img-fluid rounded-4 shadow-2xl"
+                     style="max-height: 94vh; max-width: 94vw; object-fit: contain; user-select: none; transition: transform 0.4s ease;"
+                     alt="صورة المنتج">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const allImages = [
+        "{{ product.image.url|escapejs }}",
+        {% for image in product.images.all %}
+        "{{ image.image.url|escapejs }}",
+        {% endfor %}
+    ];
+
+    let currentLightboxIndex = 0;
+    let lightboxModal = null;
+
+    function changeMainImage(src, index) {
+        document.getElementById('mainImage').src = src;
+        currentLightboxIndex = index;
+
+        document.querySelectorAll('.col-3 img.img-thumbnail').forEach(img => {
+            img.classList.remove('border-primary', 'border-3');
+        });
+        event.target.classList.add('border-primary', 'border-3');
+    }
+
+    function openLightbox(index) {
+        currentLightboxIndex = index;
+        document.getElementById('lightboxImage').src = allImages[index];
+        lightboxModal = new bootstrap.Modal(document.getElementById('imageLightbox'));
+        lightboxModal.show();
+    }
+
+    function changeLightboxImage(direction) {
+        currentLightboxIndex += direction;
+        if (currentLightboxIndex < 0) currentLightboxIndex = allImages.length - 1;
+        if (currentLightboxIndex >= allImages.length) currentLightboxIndex = 0;
+
+        const img = document.getElementById('lightboxImage');
+        img.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+            img.src = allImages[currentLightboxIndex];
+            img.style.transform = 'scale(1)';
+        }, 200);
+    }
+
+    // إغلاق بالضغط على الخلفية السوداء
+    document.getElementById('imageLightbox').addEventListener('click', function(e) {
+        if (e.target === this || e.target.classList.contains('modal-content')) {
+            lightboxModal.hide();
+        }
+    });
+
+    // تنقل بالكيبورد
+    document.addEventListener('keydown', function(e) {
+        if (document.getElementById('imageLightbox').classList.contains('show')) {
+            if (e.key === 'ArrowLeft') changeLightboxImage(-1);
+            if (e.key === 'ArrowRight') changeLightboxImage(1);
+            if (e.key === 'Escape') lightboxModal.hide();
+        }
+    });
+
+    // الكمية
+    function increaseQuantity() {
+        const input = document.getElementById('quantity');
+        if (parseInt(input.value) < parseInt(input.max)) input.value = parseInt(input.value) + 1;
+    }
+    function decreaseQuantity() {
+        const input = document.getElementById('quantity');
+        if (parseInt(input.value) > 1) input.value = parseInt(input.value) - 1;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const firstThumb = document.querySelector('.col-3 img.img-thumbnail');
+        if (firstThumb) firstThumb.classList.add('border-primary', 'border-3');
+    });
+</script>
+
+<style>
+    /* hover على الصورة الرئيسية */
+    #mainImage:hover {
+        transform: scale(1.04);
+    }
+
+    /* تأثيرات على الثومبنيلز */
+    .img-thumbnail {
+        transition: all 0.3s ease;
+    }
+    .img-thumbnail:hover {
+        transform: scale(1.12);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    /* أنيميشن لطيف للأسهم عند الـ hover */
+    .arrow-btn {
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+    .arrow-btn:hover {
+        transform: scale(1.15);
+        background-color: rgba(255, 255, 255, 0.2) !important;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    /* زر الإغلاق الأحمر */
+    .hover-bg-danger:hover {
+        background-color: #dc3545 !important;
+        transform: scale(1.1);
+    }
+</style>
+
+{% endblock %}

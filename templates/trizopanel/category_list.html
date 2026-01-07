@@ -1,0 +1,159 @@
+{% extends 'trizopanel/base.html' %}
+
+{% block title %}الفئات - Trizo Panel{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-tags"></i> الفئات</h1>
+        <p class="text-muted">إدارة فئات المنتجات</p>
+    </div>
+    <a href="{% url 'trizopanel:category_add' %}">
+        <i class="fas fa-plus"></i> إضافة فئة جديدة
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <!-- Desktop Table View -->
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>الصورة</th>
+                        <th>اسم الفئة</th>
+                        <th>الرابط</th>
+                        <th>عدد المنتجات</th>
+                        <th>الحالة</th>
+                        <th>تاريخ الإنشاء</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                    <tr>
+                        <td>
+                            {% if category.image %}
+                                <img src="{{ category.image.url }}" alt="{{ category.name }}" class="product-img">
+                            {% else %}
+                                <div class="product-img bg-light d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-image text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ category.name }}</strong></td>
+                        <td><code>{{ category.slug }}</code></td>
+                        <td>
+                            <span class="badge bg-primary">{{ category.product_count }} منتج</span>
+                        </td>
+                        <td>
+                            {% if category.is_active %}
+                                <span class="badge bg-success">نشط</span>
+                            {% else %}
+                                <span class="badge bg-secondary">غير نشط</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ category.created_at|date:"Y/m/d" }}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'trizopanel:category_edit' category.pk %}"
+                                   class="btn btn-sm btn-primary" title="تعديل">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="post" action="{% url 'trizopanel:category_delete' category.pk %}"
+                                      style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger"
+                                            onclick="return confirm('هل أنت متأكد من حذف هذه الفئة؟ سيتم حذف جميع المنتجات المرتبطة بها.')"
+                                            title="حذف">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="fas fa-tags fa-3x mb-3"></i>
+                            <p>لا توجد فئات</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Card View -->
+        <div class="mobile-data-view">
+            {% for category in categories %}
+            <div class="data-card">
+                <div class="data-card-header">
+                    <div style="flex: 1;">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            {% if category.image %}
+                                <img src="{{ category.image.url }}" alt="{{ category.name }}" class="product-img">
+                            {% else %}
+                                <div class="product-img bg-light d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-image text-muted"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div class="data-card-title">{{ category.name }}</div>
+                                <div class="data-card-subtitle"><code>{{ category.slug }}</code></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        {% if category.is_active %}
+                            <span class="badge bg-success">نشط</span>
+                        {% else %}
+                            <span class="badge bg-secondary">غير نشط</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="data-card-body">
+                    <div class="data-field">
+                        <span class="data-field-label">📦 عدد المنتجات</span>
+                        <span class="data-field-value">
+                            <span class="badge bg-primary">{{ category.product_count }}</span>
+                        </span>
+                    </div>
+
+                    <div class="data-field">
+                        <span class="data-field-label">📅 تاريخ الإنشاء</span>
+                        <span class="data-field-value">{{ category.created_at|date:"Y/m/d" }}</span>
+                    </div>
+
+                    {% if category.description %}
+                    <div class="data-field" style="grid-column: 1 / -1;">
+                        <span class="data-field-label">📝 الوصف</span>
+                        <span class="data-field-value">{{ category.description|truncatewords:20 }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="data-card-actions">
+                    <a href="{% url 'trizopanel:category_edit' category.pk %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-edit"></i> تعديل
+                    </a>
+                    <form method="post" action="{% url 'trizopanel:category_delete' category.pk %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger"
+                                onclick="return confirm('هل أنت متأكد من حذف هذه الفئة؟ سيتم حذف جميع المنتجات المرتبطة بها.')">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-muted py-5">
+                <i class="fas fa-tags fa-4x mb-3" style="opacity: 0.3;"></i>
+                <p class="h5">لا توجد فئات</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

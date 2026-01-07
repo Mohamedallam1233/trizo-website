@@ -1,0 +1,478 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}متجر Trizo{% endblock %}</title>
+    <link rel="shortcut icon" href="{% static 'img/logo.jpeg' %}">
+    <!-- Bootstrap RTL -->
+    <link href="{% static 'css/bootstrap.rtl.min.css' %}" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="{% static 'fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'fontawesome/css/all.min.css' %}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="{% static 'css/css2.css' %}" rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        :root {
+            --primary-color: #FF6B6B;
+            --secondary-color: #4ECDC4;
+            --accent-color: #FFE66D;
+            --dark-color: #1A1A2E;
+            --light-bg: #F7F7F7;
+            --gradient-1: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            --gradient-2: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            --gradient-3: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body {
+            background-color: var(--light-bg);
+        }
+
+        /* Navbar - Modern & Youthful */
+        .navbar {
+            background: var(--gradient-3);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .navbar-brand {
+            font-size: 2rem;
+            font-weight: 900;
+            color: white !important;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.08) rotate(-2deg);
+            text-shadow: 0 0 20px rgba(255,255,255,0.5);
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.95) !important;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 8px 16px !important;
+            margin: 0 5px;
+            border-radius: 25px;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--accent-color);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+            border-radius: 10px;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+        .nav-link:hover::before {
+            width: 80%;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--gradient-1);
+            color: white;
+            border-radius: 50%;
+            padding: 4px 8px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* Search Bar */
+        .form-control {
+            border-radius: 30px !important;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: white;
+            color: var(--dark-color);
+            padding: 10px 20px;
+        }
+
+        .form-control::placeholder {
+            color:var(--gradient-3);
+        }
+
+        .form-control:focus {
+            background: white;
+            color: var(--dark-color);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(255,230,109,0.3);
+        }
+
+        /* Cards - Modern Design */
+        .card {
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background: white;
+        }
+
+        .card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        .card-img-top {
+            height: 300px;
+            object-fit: cover;
+            transition: all 0.5s ease;
+        }
+
+        .card:hover .card-img-top {
+            transform: scale(1.15) rotate(2deg);
+        }
+
+        /* Buttons - Vibrant & Modern */
+        .btn-primary {
+            background: var(--gradient-1);
+            border: none;
+            border-radius: 30px;
+            padding: 12px 35px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 20px rgba(255,107,107,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255,107,107,0.5);
+            background: linear-gradient(135deg, #FF8E53 0%, #FF6B6B 100%);
+        }
+
+        .btn-danger {
+            background: var(--gradient-2);
+            border: none;
+            border-radius: 30px;
+            padding: 12px 35px;
+            font-weight: 700;
+            box-shadow: 0 5px 20px rgba(78,205,196,0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(78,205,196,0.5);
+        }
+
+        /* Hero Section - Gradient Style */
+        .hero-section {
+            background: var(--gradient-3);
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,138.7C960,139,1056,117,1152,106.7C1248,96,1344,96,1392,96L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            background-position: bottom;
+        }
+
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .hero-section p {
+            font-size: 1.4rem;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.8s ease;
+        }
+
+        /* Price Tags - Modern Style */
+        .price {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #95a5a6;
+            font-size: 1.2rem;
+        }
+
+        .discount-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--gradient-1);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(255,107,107,0.4);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Footer - Modern Dark */
+        footer {
+            background: var(--gradient-3);
+            color: white;
+            padding: 50px 0 20px;
+            margin-top: 80px;
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient-1);
+        }
+
+        footer a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        footer a:hover {
+            color: var(--accent-color);
+            transform: translateX(-5px);
+        }
+
+        footer .fab {
+            transition: all 0.3s ease;
+        }
+
+        footer .fab:hover {
+            transform: scale(1.2) rotate(360deg);
+        }
+
+        /* Messages - Modern Alerts */
+        .alert {
+            border-radius: 15px;
+            border: none;
+            animation: slideInDown 0.5s ease;
+            border-left: 5px solid;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            color: white;
+            border-left-color: #44A08D;
+        }
+
+        .alert-danger {
+            background: var(--gradient-1);
+            color: white;
+            border-left-color: #FF6B6B;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Size Guide Link - Special Style */
+        .size-guide-link {
+            background: rgba(255,230,109,0.2);
+            border-radius: 25px;
+            padding: 8px 16px !important;
+            transition: all 0.3s ease;
+        }
+
+        .size-guide-link:hover {
+            background: var(--accent-color);
+            color: var(--dark-color) !important;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'store:home' %}">
+                <img src="{% static 'img/logo.png' %}" width="45px" alt="Logo">
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'store:home' %}">
+                            <i class="fas fa-home me-1"></i>الرئيسية
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'store:product_list' %}">
+                            <i class="fas fa-tshirt me-1"></i>المنتجات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link size-guide-link" href="{% url 'store:size_guide' %}">
+                            <i class="fas fa-ruler-combined me-1"></i>اعرف مقاسك ⭐
+                        </a>
+                    </li>
+                </ul>
+
+                <form class="d-flex me-3" method="get" action="{% url 'store:product_list' %}">
+                    <input class="form-control" type="search" name="q" placeholder="ابحث عن منتج...">
+                </form>
+
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="{% url 'store:cart_detail' %}">
+                            <i class="fas fa-shopping-cart fa-lg"></i>
+                            {% if cart|length > 0 %}
+                                <span class="cart-badge">{{ cart|length }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-4">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <strong><i class="fas fa-check-circle me-2"></i></strong>{{ message }}
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3"><i class="fas fa-shopping-bag me-2"></i>Trizo</h5>
+                    <p>متجرك المفضل للملابس العصرية والأنيقة</p>
+                    <p class="mt-3"><small>برند محلي شبابي يقدم أفضل التصاميم العصرية</small></p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3">روابط سريعة</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="{% url 'store:home' %}"><i class="fas fa-chevron-left me-2"></i>الرئيسية</a></li>
+                        <li class="mb-2"><a href="{% url 'store:product_list' %}"><i class="fas fa-chevron-left me-2"></i>المنتجات</a></li>
+                        <li class="mb-2"><a href="{% url 'store:cart_detail' %}"><i class="fas fa-chevron-left me-2"></i>السلة</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 class="mb-3">تواصل معنا</h5>
+                    <p><i class="fas fa-envelope me-2"></i>allamco4@gmail.com</p>
+                    <p><i class="fas fa-phone me-2"></i>01065192134</p>
+                    <div class="mt-3">
+                      <a href="https://www.instagram.com/trioz_store/" class="me-3">
+                        <i class="fab fa-instagram fa-2x"></i>
+                    </a>
+                    <a href="https://www.tiktok.com/@trioz_store1" class="me-3">
+                        <i class="fab fa-tiktok fa-2x"></i>
+                    </a>
+
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color: rgba(255,255,255,0.1);">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2024 Trizo. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

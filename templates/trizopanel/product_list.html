@@ -1,0 +1,220 @@
+{% extends 'trizopanel/base.html' %}
+
+{% block title %}المنتجات - Trizo Panel{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-box"></i> المنتجات</h1>
+        <p class="text-muted">إدارة منتجات المتجر</p>
+    </div>
+    <a href="{% url 'trizopanel:product_add' %}">
+        <i class="fas fa-plus"></i> إضافة منتج جديد
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" 
+                       placeholder="البحث عن منتج..." value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-control">
+                    <option value="">جميع الفئات</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-control">
+                    <option value="">الكل</option>
+                    <option value="active">نشط</option>
+                    <option value="inactive">غير نشط</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> بحث
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Products Table -->
+<div class="card">
+    <div class="card-body">
+        <!-- Desktop Table View -->
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>الصورة</th>
+                        <th>المنتج</th>
+                        <th>الفئة</th>
+                        <th>السعر</th>
+                        <th>المخزون</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-img">
+                        </td>
+                        <td>
+                            <strong>{{ product.name }}</strong>
+                            {% if product.is_featured %}
+                                <span class="badge bg-warning text-dark">مميز</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ product.category.name }}</td>
+                        <td>
+                            {% if product.discount_price %}
+                                <del class="text-muted">{{ product.price }} ج.م</del><br>
+                                <strong class="text-success">{{ product.discount_price }} ج.م</strong>
+                            {% else %}
+                                {{ product.price }} ج.م
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.stock <= 5 %}
+                                <span class="badge bg-danger">{{ product.stock }}</span>
+                            {% elif product.stock <= 10 %}
+                                <span class="badge bg-warning">{{ product.stock }}</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ product.stock }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.is_active %}
+                                <span class="badge bg-success">نشط</span>
+                            {% else %}
+                                <span class="badge bg-secondary">غير نشط</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'trizopanel:product_edit' product.pk %}"
+                                   class="btn btn-sm btn-primary" title="تعديل">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'trizopanel:product_images' product.pk %}"
+                                   class="btn btn-sm btn-info" title="الصور">
+                                    <i class="fas fa-images"></i>
+                                </a>
+                                <form method="post" action="{% url 'trizopanel:product_delete' product.pk %}"
+                                      style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger"
+                                            onclick="return confirm('هل أنت متأكد من حذف هذا المنتج؟')" title="حذف">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="fas fa-box-open fa-3x mb-3"></i>
+                            <p>لا توجد منتجات</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Card View -->
+        <div class="mobile-data-view">
+            {% for product in products %}
+            <div class="data-card">
+                <div class="data-card-header">
+                    <div style="flex: 1;">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-img">
+                            <div>
+                                <div class="data-card-title">{{ product.name }}</div>
+                                <div class="data-card-subtitle">{{ product.category.name }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        {% if product.is_featured %}
+                            <span class="badge bg-warning text-dark mb-1">⭐ مميز</span><br>
+                        {% endif %}
+                        {% if product.is_active %}
+                            <span class="badge bg-success">نشط</span>
+                        {% else %}
+                            <span class="badge bg-secondary">غير نشط</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="data-card-body">
+                    <div class="data-field">
+                        <span class="data-field-label">💰 السعر</span>
+                        <span class="data-field-value">
+                            {% if product.discount_price %}
+                                <del class="text-muted" style="font-size: 0.85rem;">{{ product.price }} ج.م</del><br>
+                                <strong class="text-success">{{ product.discount_price }} ج.م</strong>
+                            {% else %}
+                                {{ product.price }} ج.م
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="data-field">
+                        <span class="data-field-label">📦 المخزون</span>
+                        <span class="data-field-value">
+                            {% if product.stock <= 5 %}
+                                <span class="badge bg-danger">{{ product.stock }}</span>
+                            {% elif product.stock <= 10 %}
+                                <span class="badge bg-warning text-dark">{{ product.stock }}</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ product.stock }}</span>
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    {% if product.available_sizes %}
+                    <div class="data-field" style="grid-column: 1 / -1;">
+                        <span class="data-field-label">📏 المقاسات</span>
+                        <span class="data-field-value">{{ product.available_sizes }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="data-card-actions">
+                    <a href="{% url 'trizopanel:product_edit' product.pk %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-edit"></i> تعديل
+                    </a>
+                    <a href="{% url 'trizopanel:product_images' product.pk %}" class="btn btn-sm btn-info">
+                        <i class="fas fa-images"></i> الصور
+                    </a>
+                    <form method="post" action="{% url 'trizopanel:product_delete' product.pk %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger"
+                                onclick="return confirm('هل أنت متأكد من حذف هذا المنتج؟')">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center text-muted py-5">
+                <i class="fas fa-box-open fa-4x mb-3" style="opacity: 0.3;"></i>
+                <p class="h5">لا توجد منتجات</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

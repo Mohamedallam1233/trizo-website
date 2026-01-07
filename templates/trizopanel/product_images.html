@@ -1,0 +1,65 @@
+{% extends 'trizopanel/base.html' %}
+
+{% block title %}صور المنتج - {{ product.name }} - Trizo Panel{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h1><i class="fas fa-images"></i> صور المنتج: {{ product.name }}</h1>
+        <p class="text-muted">إدارة صور المنتج الإضافية</p>
+    </div>
+    <div>
+        <a href="{% url 'trizopanel:product_image_add' product.pk %}">
+            <i class="fas fa-plus"></i> إضافة صورة
+        </a>
+
+    </div>
+</div>
+
+<div class="row">
+    <!-- Main Product Image -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-image"></i> الصورة الرئيسية</h5>
+            </div>
+            <div class="card-body text-center">
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                     class="img-fluid" style="max-height: 300px; border-radius: 8px;">
+                <p class="text-muted mt-2">هذه الصورة الرئيسية للمنتج</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Additional Images -->
+    {% for image in images %}
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-body text-center position-relative">
+                <img src="{{ image.image.url }}" alt="{{ image.alt_text }}" 
+                     class="img-fluid" style="max-height: 300px; border-radius: 8px;">
+                
+                {% if image.alt_text %}
+                    <p class="text-muted mt-2 mb-0">{{ image.alt_text }}</p>
+                {% endif %}
+                
+                <form method="post" action="{% url 'trizopanel:product_image_delete' image.pk %}" 
+                      class="mt-2">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm" 
+                            onclick="return confirm('هل أنت متأكد من حذف هذه الصورة؟')">
+                        <i class="fas fa-trash"></i> حذف
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-md-8">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> لا توجد صور إضافية لهذا المنتج. قم بإضافة صور لعرض معرض صور أفضل للعملاء.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,382 @@
+{% extends 'store/base.html' %}
+
+{% block title %}إتمام الطلب - متجر Trizo{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-header {
+        background: var(--gradient-3);
+        color: white;
+        padding: 40px 0;
+        border-radius: 0 0 30px 30px;
+        margin-bottom: 40px;
+    }
+
+    .checkout-form-card {
+        background: white;
+        border-radius: 25px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+    }
+
+    .form-section-title {
+        color: #667eea;
+        font-weight: 700;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 3px solid #f0f0f0;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e8e8e8;
+        border-radius: 15px;
+        padding: 15px 20px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        background: white;
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: #adb5bd;
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .payment-method-card {
+        background: linear-gradient(135deg, rgba(78, 205, 196, 0.15) 0%, rgba(68, 160, 141, 0.15) 100%);
+        border: 3px solid #4ECDC4;
+        border-radius: 20px;
+        padding: 25px;
+    }
+
+    .payment-icon {
+        width: 60px;
+        height: 60px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: #4ECDC4;
+        box-shadow: 0 5px 15px rgba(78, 205, 196, 0.2);
+    }
+
+    .order-item {
+        display: flex;
+        gap: 15px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .order-item:hover {
+        background: white;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    .order-item-image {
+        width: 70px;
+        height: 70px;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .submit-btn {
+        background: var(--gradient-3);
+        border: none;
+        color: white;
+        padding: 18px 40px;
+        border-radius: 15px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        width: 100%;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .submit-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .submit-btn:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+    }
+
+    .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .back-btn {
+        background: white;
+        border: 2px solid #e8e8e8;
+        color: #6c757d;
+        padding: 15px 30px;
+        border-radius: 15px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+    }
+
+    .security-badge {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 20px;
+        border: 2px solid rgba(102, 126, 234, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="checkout-header">
+    <div class="container">
+        <h1 class="animate-fade-in">
+            <i class="fas fa-credit-card me-3"></i>إتمام الطلب
+        </h1>
+        <p class="mb-0 opacity-90">أدخل بياناتك لإتمام عملية الشراء</p>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <!-- Checkout Form -->
+        <div class="col-lg-7 animate-fade-in">
+            <div class="checkout-form-card">
+                <h4 class="form-section-title">
+                    <i class="fas fa-user me-2"></i>معلومات التوصيل
+                </h4>
+
+                <form method="post" id="checkoutForm">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user me-1"></i>الاسم الكامل
+                            </label>
+                            {{ form.full_name }}
+                            {% if form.full_name.errors %}
+                                <div class="text-danger small mt-2">
+                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                    {{ form.full_name.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">
+                                <i class="fas fa-phone me-1"></i>رقم الهاتف
+                            </label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}
+                                <div class="text-danger small mt-2">
+                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                    {{ form.phone.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">
+                                <i class="fas fa-map-marked-alt me-1"></i>المحافظة
+                            </label>
+                            {{ form.goverment }}
+                            {% if form.goverment.errors %}
+                                <div class="text-danger small mt-2">
+                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                    {{ form.goverment.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">
+                                <i class="fas fa-city me-1"></i>المدينة
+                            </label>
+                            {{ form.city }}
+                            {% if form.city.errors %}
+                                <div class="text-danger small mt-2">
+                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                    {{ form.city.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-map-marker-alt me-1"></i>العنوان بالتفصيل
+                        </label>
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                            <div class="text-danger small mt-2">
+                                <i class="fas fa-exclamation-circle me-1"></i>
+                                {{ form.address.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-sticky-note me-1"></i>ملاحظات إضافية (اختياري)
+                        </label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="text-danger small mt-2">
+                                <i class="fas fa-exclamation-circle me-1"></i>
+                                {{ form.notes.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+
+            <div class="checkout-form-card">
+                <h4 class="form-section-title">
+                    <i class="fas fa-wallet me-2"></i>طريقة الدفع
+                </h4>
+                <div class="payment-method-card">
+                    <div class="d-flex align-items-center">
+                        <div class="payment-icon me-3">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1 fw-bold">الدفع عند الاستلام (COD)</h5>
+                            <p class="mb-0 text-muted">ادفع نقداً عند استلام طلبك من المندوب</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-5 animate-fade-in">
+            <div class="summary-card">
+                <h4 class="mb-4 fw-bold">
+                    <i class="fas fa-shopping-bag me-2"></i>ملخص الطلب
+                </h4>
+
+                <div style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;">
+                    {% for item in cart %}
+                    <div class="order-item">
+                        <img src="{{ item.product.image.url }}"
+                             alt="{{ item.product.name }}"
+                             class="order-item-image">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1 fw-bold">{{ item.product.name }}</h6>
+                            <small class="text-muted d-block">
+                                {% if item.size %}المقاس: <strong>{{ item.size }}</strong> | {% endif %}
+                                الكمية: <strong>{{ item.quantity }}</strong>
+                            </small>
+                            <div class="mt-2">
+                                <span class="price-tag">{{ item.total_price }} ج.م</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="summary-row">
+                    <span class="text-muted">المجموع الفرعي</span>
+                    <strong>{{ cart.get_total_price }} ج.م</strong>
+                </div>
+
+<!--                <div class="summary-row">-->
+<!--                    <span class="text-muted">الشحن</span>-->
+<!--                    <strong class="text-success">-->
+<!--                        <i class="fas fa-check-circle me-1"></i>مجاني -->
+<!--                    </strong>-->
+<!--                </div>-->
+
+                <div class="summary-row total-row">
+                    <h5 class="mb-0 fw-bold">الإجمالي</h5>
+                    <h5 class="mb-0 fw-bold" style="color: #667eea;">{{ total_with_fees }} ج.م</h5>
+                    <strong class="text-success">
+                        <i class="fas fa-check-circle me-1"></i>الشحن مجانى لسرس الليان ومنوف وشبين الكوم تخصم عند استلام الاوردر وماغير ذلك 70 جنيه
+                    </strong>
+                </div>
+
+                <button type="submit" form="checkoutForm" class="submit-btn mt-4" id="submitBtn">
+                    <span style="position: relative; z-index: 1;">
+                        <i class="fas fa-check-circle me-2"></i>تأكيد الطلب
+                    </span>
+                </button>
+
+                <a href="{% url 'store:cart_detail' %}" class="btn back-btn w-100 mt-3">
+                    <i class="fas fa-arrow-right me-2"></i>العودة للسلة
+                </a>
+
+                <div class="security-badge">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-shield-alt fa-2x me-3" style="color: #667eea;"></i>
+                        <small>
+                            <strong>معلوماتك آمنة ومحمية</strong><br>
+                            نحن نحترم خصوصيتك ونحمي بياناتك
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span style="position: relative; z-index: 1;"><i class="fas fa-spinner fa-spin me-2"></i>جاري معالجة الطلب...</span>';
+    });
+</script>
+{% endblock %}
